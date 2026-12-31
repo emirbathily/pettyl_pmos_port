@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: BSD-3-Clause
+
+/dts-v1/;
+
+#include <skeleton64.dtsi>
+#include <lk2nd.dtsi>
+
+/ {
+	qcom,msm-id = <QCOM_ID_MSM8917 0x00>,
+			<QCOM_ID_MSM8217 0x00>,
+			<QCOM_ID_MSM8617 0x00>;
+	qcom,board-id = <0x4A 0x8100>,
+			<0x4A 0x8000>;
+
+	/*
+	 * model is required by bootloader to pick dtb.
+	 * The bootloader also crashes if model isn't present in every dtb.
+	 * (see lk2nd.dtsi for more info)
+	 */
+	model = "pettyl";
+};
+
+&lk2nd {
+	model = "Motorola Moto E5 Play (pettyl)";
+	compatible = "motorola,pettyl";
+	lk2nd,match-device = "pettyl";
+
+	lk2nd,dtb-files = "msm8917-motorola-pettyl";
+};

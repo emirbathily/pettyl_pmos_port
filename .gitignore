@@ -1,0 +1,13 @@
+# Build outputs and caches
+dist/
+out-test/
+.work/
+.rootfs-*/
+build/
+
+# Temporary files and generated images
+*.tmp
+*.XXXXXX.img
+*.img
+*.log
+*.tar.gz

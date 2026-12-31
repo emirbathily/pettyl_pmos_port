@@ -1,0 +1,70 @@
+# Reference: <https://postmarketos.org/devicepkg>
+maintainer="Emir Bathily <emirbathilycontacto@gmail.com>"
+pkgname=device-motorola-pettyl
+pkgdesc="Motorola Moto E5 Play Go (pettyl)"
+pkgver=0.1
+pkgrel=8
+url="https://postmarketos.org"
+license="MIT"
+arch="aarch64"
+options="!check !archcheck"
+depends="
+	firefox
+	linux-firmware-qcom
+	linux-postmarketos-qcom-msm89x7
+	mobile-config-firefox
+	postmarketos-base
+	postmarketos-bootsplash
+"
+makedepends="devicepkg-dev"
+source="
+	30-gpu-a300-firmware.files
+	baloofilerc
+	deviceinfo
+	firefox-user.js
+	modules-initfs
+	pettyl-wcnss-fw.service
+	pettyl-wcnss-fw.sh
+"
+
+build() {
+	devicepkg_build "$startdir" "$pkgname"
+}
+
+package() {
+	devicepkg_package "$startdir" "$pkgname"
+
+	# Include Adreno 300 firmware in initramfs to avoid early msm probe errors
+	install -Dm644 "$srcdir/30-gpu-a300-firmware.files" \
+		"$pkgdir/usr/share/mkinitfs/files/30-gpu-a300-firmware.files"
+
+	install -Dm644 "$srcdir/baloofilerc" \
+		"$pkgdir/etc/skel/.config/baloofilerc"
+
+	# Stock WCNSS firmware loader + Wi-Fi bring-up service (reads modem/vendor ro)
+	install -Dm755 "$srcdir/pettyl-wcnss-fw.sh" \
+		"$pkgdir/usr/libexec/pettyl-wcnss-fw.sh"
+	install -Dm644 "$srcdir/pettyl-wcnss-fw.service" \
+		"$pkgdir/usr/lib/systemd/system/pettyl-wcnss-fw.service"
+	mkdir -p "$pkgdir/etc/systemd/system/multi-user.target.wants"
+	ln -s /usr/lib/systemd/system/pettyl-wcnss-fw.service \
+		"$pkgdir/etc/systemd/system/multi-user.target.wants/pettyl-wcnss-fw.service"
+
+	# Install default Firefox tuning globally (pref() for defaults/preferences)
+	# and keep the verbatim user.js copy under /usr/share for reference.
+	mkdir -p "$pkgdir/usr/lib/firefox/browser/defaults/preferences"
+	sed 's/^user_pref(/pref(/' "$srcdir/firefox-user.js" \
+		> "$pkgdir/usr/lib/firefox/browser/defaults/preferences/99-pettyl-user.js"
+	install -Dm644 "$srcdir/firefox-user.js" \
+		"$pkgdir/usr/share/$pkgname/firefox-user.js"
+}
+
+sha512sums="
+1637161a99564af06ca88a9da1dea1a8123ea4787db8f66c78b2a9b75010a6dd03425bbbf50f935a8686535f1cb02540d4d6aa6f7b61e9f9c5085e62e3d78489  30-gpu-a300-firmware.files
+c292930294450a24b4ae5c4fcc0a8ae60ce06ee590abee612cffd8a99822b25c277804088193592a8441ec0c4410ef15263a223e3713c70259836ff95d019e90  baloofilerc
+753d2a9d3e202943de907f69cbb6ebf232b1b9eb366af9e23ca7849d16abec179d143a1012a348131792d099a747355618d56177baae3ebd3bd8b792bc585477  deviceinfo
+e77e05d2dbab3af7d4eebdfb1e664ea6fdf45b8541bc7ca711226486eaf4aab59ee581164c0a3e41bc0afb638e94123e7acfd6496cee4a2eff8e832c4edc7a4a  firefox-user.js
+ef5655b6810b5fcd8f5feb0b1a093836fc49448a71835528c69daa39396552c2fa1fd929e6c6e1e92084251092c81764d5d9832afe33a5db1877a30b5df19eb7  modules-initfs
+70faa58f766e132f2f441ff702b64fc1042c03190071ff0a076116ac4d22b3aaf43776aae2350235bbbddfb1c9dd401623e569654180aced547b48813247abe0  pettyl-wcnss-fw.service
+5cdfb27e55ffbfb4537ca037cd5486c6c29b1bdd1709e8a37b21d49ae6e20f85412b2b27bdb667813ea72120b2db1b9827807ddcde27202877ec527d3fab6dff  pettyl-wcnss-fw.sh
+"

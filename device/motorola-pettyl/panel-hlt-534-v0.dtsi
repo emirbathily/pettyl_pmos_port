@@ -1,0 +1,29 @@
+/*
+ * Reference snippet emitted by linux-mdss-dsi-panel-driver-generator.
+ * NOT compiled directly (contains placeholder reset-gpios XY and &backlight).
+ * The active device tree definition lives in msm8917-motorola-pettyl.dts.
+ */
+&mdss_dsi0 {
+	panel@0 {
+		compatible = "hlt,534-v0";
+		reg = <0>;
+
+		backlight = <&backlight>;
+		reset-gpios = <&tlmm XY GPIO_ACTIVE_LOW>;
+
+		port {
+			panel_in: endpoint {
+				remote-endpoint = <&mdss_dsi0_out>;
+			};
+		};
+	};
+};
+
+&mdss_dsi0_out {
+	data-lanes = <0 1>;
+	remote-endpoint = <&panel_in>;
+};
+
+&mdss_dsi0_phy {
+	qcom,dsi-phy-regulator-ldo-mode;
+};

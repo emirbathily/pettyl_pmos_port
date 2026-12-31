@@ -1,0 +1,13 @@
+[Unit]
+Description=Extract stock WCNSS, modem, and ADSP firmware and enable remoteprocs (pettyl)
+After=local-fs.target systemd-udev-settle.service
+Before=NetworkManager.service wpa_supplicant.service rmtfs.service ModemManager.service
+Wants=local-fs.target systemd-udev-settle.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/pettyl-wcnss-fw.sh
+
+[Install]
+WantedBy=multi-user.target
